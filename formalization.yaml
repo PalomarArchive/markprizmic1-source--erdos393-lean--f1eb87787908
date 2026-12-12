@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 393 (unconditional, via OpenAI's Lean proof of abc)"
+  description: >-
+    A Lean 4 proof that f(n) tends to infinity, where f(n) is the least m >= 1 such that
+    n! = a_1 ... a_t with a_1 < ... < a_t = a_1 + m (formal-conjectures Erdos393.erdos_393, listed
+    there as open), and that f(n) = 1 for only finitely many n (the negation of
+    Erdos393.erdos_393.variants.infinitely_often_one). The definition Erdos393.f is copied verbatim
+    from formal-conjectures. The proof composes (1) Daniel Veljjanoski's Lean proof that the statement
+    of formal-conjectures' ABC.abc implies f(n) -> infinity (PALOMAR-2026-11-02-000011,
+    github.com/veljjanoski/erdos393-palomar commit ec05768, Apache-2.0, file Erdos393Luca.lean,
+    unchanged), and (2) OpenAI's Lean proof of exactly that statement, OAI.NumberTheory.ABC.abc,
+    from github.com/openai/math at commit 0a7d702ba75db81ba09de7600adeefcd637588c1. The 585 OpenAI
+    modules are included under OAI/ (Apache-2.0), ported from Lean v4.34.1 to Lean and Mathlib
+    v4.36.0 as in markprizmic1-source/erdos373-lean (PORTING.patch); the statement of
+    OAI.NumberTheory.ABC.abc is unchanged.
+  authors:
+    - "Mark Vladimir Prizmic"
+  license: "MIT"
+  responsible_maintainers:
+    - "Mark Vladimir Prizmic"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11D85", "11B65"]
+
+sources:
+  - title: "The Diophantine equation P(x) = n! and a result of M. Overholt"
+    authors:
+      - "Florian Luca"
+    type: "article"
+    location: "Glasnik Matematicki Ser. III 37 (2002), 269-273"
+    relationship: "independently-proves"
+    note: "Proves that abc implies P(x) = n! has finitely many solutions for deg P >= 2; Erdos393Luca.lean follows this argument."
+  - title: "The abc conjecture"
+    authors:
+      - "OpenAI"
+    type: "preprint"
+    location: "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/paper.pdf"
+    relationship: "other"
+    note: "Manuscript accompanying OpenAI's Lean proof of abc (files under OAI/); not refereed. The Lean proof is checked by the kernel here."
+  - title: "Erdős Problem 393"
+    authors:
+      - "Thomas Bloom"
+    type: "website"
+    location: "https://www.erdosproblems.com/393"
+    relationship: "background"
+    note: "Problem statement and literature."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/393.lean"
+    relationship: "other"
+    note: "formal-conjectures statements Erdos393.erdos_393 and erdos_393.variants.infinitely_often_one; Erdos393.f copied verbatim."
+  - id: "PALOMAR-2026-11-02-000011"
+    relationship: "builds-on"
+    note: "Daniel Veljjanoski's proof of abc => f(n) -> infinity, included unchanged as Erdos393Luca.lean."
+  - id: "https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean"
+    relationship: "builds-on"
+    note: "OpenAI's Lean proof of the abc conjecture (OAI.NumberTheory.ABC.abc), included under OAI/ and ported to Lean v4.36.0."
+
+status:
+  scope: "Formalized: f(n) -> infinity and {n | f n = 1} finite, with no hypothesis."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude (claude.ai) with a Lean 4 toolchain in a cloud workspace"
+      tool_setup: >-
+        An AI agent composed Veljjanoski's development with the ported OpenAI abc library, wrote the
+        three-line bridge and the short deduction of the variant, and compiled the result with lake.
+      cost:
+        wall_time: "about 40 minutes"
+        spend_usd: "subscription-based"
+        hardware: "cloud workspace, 2 CPU cores"
+      prompting_notes: "The maintainer asked for conditional results to be made unconditional after OpenAI's abc release, and approved publication."
+  spend_usd: "subscription-based"
+  notes: "All Lean code is checked by the Lean kernel; there was no line-by-line human review. The abc proof is OpenAI's and the Luca step is Veljjanoski's, both unmodified in statement."
+
+fidelity:
+  divergences: "None. The statements are those of formal-conjectures (the variant in negated form, since its answer is no), with Erdos393.f copied verbatim."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: "lake build with Lean and Mathlib v4.36.0 succeeds with no sorry outside Challenge.lean; #print axioms gives propext, Classical.choice and Quot.sound for both theorems."
+
+alignment:
+  namespace: "Erdos393"
+  statements:
+    - source: "formal-conjectures Erdos393.erdos_393: f(n) -> infinity"
+      lean: "Erdos393.erdos_393"
+      module: "Solution"
+      status: "proved"
+      note: "Unconditional."
+    - source: "formal-conjectures Erdos393.erdos_393.variants.infinitely_often_one (negated): f(n) = 1 only finitely often"
+      lean: "Erdos393.erdos_393.variants.infinitely_often_one"
+      module: "Solution"
+      status: "proved"
+      note: "Unconditional; the formal-conjectures statement asks for infinitely many, and this proves its negation."
+
+acknowledgements: "OpenAI (Lean proof of abc); Daniel Veljjanoski (Lean proof of the Luca step); Mathlib; the formal-conjectures project for the statements."
